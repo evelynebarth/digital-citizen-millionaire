@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Wants to Be a Digital Citizen Millionaire?</title>
+<style>
+:root{--navy:#08152f;--blue:#142b58;--gold:#ffd166;--cyan:#5ee7f5;--white:#f7f9ff;--muted:#b9c7e6;--green:#35c98a;--red:#ff667a}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b3970 0,#0a1733 48%,#050b19 100%);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:24px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:.85rem;letter-spacing:.16em;color:var(--cyan);font-weight:bold}.progress{color:var(--muted);font-size:.95rem}
+h1{text-align:center;font-size:clamp(1.8rem,5vw,3.3rem);line-height:1.08;margin:28px 0 8px;text-transform:uppercase;text-shadow:0 3px 22px #0008}
+.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px;align-items:start}
+.panel{background:#0d2046dd;border:1px solid #45639a;border-radius:18px;padding:22px;box-shadow:0 16px 50px #0005}
+.lifelines{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 15px;font-weight:bold}
+.life{background:#183c70;color:white;border:1px solid #4b79b9}.life:disabled{opacity:.35;cursor:not-allowed}
+.question-no{color:var(--gold);font-weight:bold;letter-spacing:.1em;text-transform:uppercase;font-size:.85rem}
+.question{font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.35;margin:12px 0 22px;white-space:pre-line}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer{background:linear-gradient(110deg,#142e5e,#10254d);color:white;border:1px solid #5275ac;text-align:left;min-height:64px;display:flex;gap:12px;align-items:center;transition:.15s}
+.answer:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
+.answer .letter{color:var(--gold);font-weight:900}.answer.correct{background:#126343;border-color:var(--green)}.answer.wrong{background:#762c42;border-color:var(--red)}.answer:disabled{cursor:default}
+.feedback{min-height:30px;margin:16px 0 0;color:var(--gold);font-weight:bold}
+.next,.start,.restart{background:var(--gold);color:#18213a;padding:13px 22px}.next{display:none;margin-top:12px}
+.ladder h2{margin:0 0 12px;font-size:1.1rem;color:var(--gold)}.ladder ol{list-style:none;padding:0;margin:0;display:flex;flex-direction:column-reverse;gap:5px}
+.ladder li{padding:7px 10px;border-radius:7px;color:#c5d1e8;display:flex;justify-content:space-between;font-size:.92rem}.ladder li.active{background:#8c6a19;color:#fff;font-weight:bold}.ladder li.safe{color:var(--gold)}
+.intro,.end{text-align:center;padding:30px 12px}.intro p,.end p{max-width:680px;margin:14px auto 24px;color:var(--muted);line-height:1.6}
+.hidden{display:none!important}.small{font-size:.82rem;color:var(--muted);margin-top:16px}.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px;z-index:5}.modalbox{max-width:520px;width:100%;background:#102650;border:1px solid #6487bd;border-radius:18px;padding:24px}.modalbox h2{color:var(--gold);margin-top:0}.modalbox button{margin-top:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.ladder{order:-1}.ladder ol{display:grid;grid-template-columns:repeat(5,1fr)}.ladder li{justify-content:center;padding:6px 2px;font-size:.75rem}.ladder li span:first-child{display:none}.answers{grid-template-columns:1fr}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand">THE DIGITAL CITIZEN CHALLENGE</div><div class="progress" id="progress">15 QUESTIONS · 1 MILLION POINTS</div></div>
+ <h1>Who Wants to Be a<br><span style="color:var(--gold)">Digital Citizen</span> Millionaire?</h1>
+ <p class="sub">Citizenship and Virtual Worlds · B1–B2</p>
+ <section class="panel intro" id="intro">
+  <h2>Are you ready for the challenge?</h2>
+  <p>Answer 15 questions about online opportunities, virtual worlds and digital dangers. The questions get progressively more challenging. Use your lifelines wisely and prove that you are a responsible digital citizen!</p>
+  <button class="start" id="start">START THE GAME</button>
+  <div class="small">No personal information is required. Your score stays on this device.</div>
+ </section>
+ <div class="layout hidden" id="game">
+  <main class="panel">
+   <div class="lifelines">
+    <button class="life" id="fifty">50:50</button>
+    <button class="life" id="class">ASK THE CLASS</button>
+    <button class="life" id="teacher">ASK THE TEACHER</button>
+   </div>
+   <div class="question-no" id="qno">QUESTION 1</div>
+   <div class="question" id="question"></div>
+   <div class="answers" id="answers"></div>
+   <div class="feedback" id="feedback" aria-live="polite"></div>
+   <button class="next" id="next">CONTINUE</button>
+  </main>
+  <aside class="panel ladder"><h2>PRIZE LADDER</h2><ol id="ladder"></ol></aside>
+ </div>
+ <section class="panel end hidden" id="end">
+  <h2 id="endtitle">CONGRATULATIONS!</h2><p id="endtext"></p>
+  <button class="restart" id="restart">PLAY AGAIN</button>
+ </section>
+</div>
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+ <div class="modalbox"><h2 id="modal-title"></h2><p id="modal-text"></p><button class="start" id="closemodal">BACK TO THE GAME</button></div>
+</div>
+<script>
+const questions = [
+{q:"What is an avatar in a virtual world?",a:["A computer virus","A digital representation of a user","An online newspaper","A password"],c:1,e:"An avatar is a digital character or image that represents a person online."},
+{q:"What does “raise awareness” mean?",a:["Make people conscious of an issue","Hide information from the public","Delete an online account","Make a website faster"],c:0,e:"To raise awareness is to help people understand that an issue exists and matters."},
+{q:"What is the main purpose of an online petition?",a:["To sell products","To ask people to support a cause","To share private passwords","To entertain gamers"],c:1,e:"An online petition collects support for a request or a cause."},
+{q:"If you “spread the word” about a campaign, you…",a:["Keep it secret","Stop people talking about it","Share information so more people hear about it","Change your password"],c:2,e:"“Spread the word” means communicate information to a wider audience."},
+{q:"What is cyberbullying?",a:["A computer that runs slowly","A useful online tutorial","Repeatedly using digital communication to hurt or intimidate someone","A disagreement about a video game"],c:2,e:"Cyberbullying involves repeated harmful behaviour using digital technologies."},
+{q:"What is an echo chamber online?",a:["A place where users mainly encounter opinions similar to their own","A tool that protects personal data","A website for learning languages","A room used for video calls"],c:0,e:"An echo chamber can reinforce existing opinions because people see similar views again and again."},
+{q:"What is a data breach?",a:["A planned software update","Unauthorised access to or exposure of personal information","A new social media trend","A forgotten username"],c:1,e:"A data breach happens when information is accessed, disclosed or taken without authorisation."},
+{q:"A hashtag campaign is useful because it can…",a:["Make all online content reliable","Prevent people from commenting","Connect posts and help a message reach more people","Guarantee that a petition succeeds"],c:2,e:"A shared hashtag makes campaign content easier to find and follow."},
+{q:"Which statement best describes misinformation?",a:["Information that is always shared on purpose","False or inaccurate information, whether shared intentionally or not","A private message between friends","An official government announcement"],c:1,e:"Misinformation is false or inaccurate information. It may be shared without the intention to deceive."},
+{q:"READING\nA group of teenagers wants to protect a local park. They launch an online petition and a hashtag campaign to raise awareness. Some posts contain misinformation and hateful comments. The teenagers check their sources, respond respectfully and contact local representatives. Their campaign attracts the attention of local politicians.\n\nWhat is the teenagers’ main goal?",a:["To make the park private","To protect a local green space","To become famous online","To close the local library"],c:1,e:"The first sentence clearly states their goal: protecting the local park."},
+{q:"In the text, why do the teenagers check their sources?",a:["To avoid spreading misinformation","To get more followers at any cost","To make the campaign anonymous","To stop people supporting the park"],c:0,e:"Checking sources helps them share reliable information rather than misinformation."},
+{q:"The campaign “attracts the attention of local politicians”. What does this mean?",a:["Politicians block the campaign","The campaign becomes visible to people who can make local decisions","The teenagers delete their posts","The park is immediately closed"],c:1,e:"The campaign reaches decision-makers who may be able to act on the issue."},
+{q:"A platform collects information about users’ online activities without clearly explaining this. What is the main concern?",a:["The screen is too bright","The platform may be tracking users without informed awareness","The users have too many friends","The platform has no search bar"],c:1,e:"Users should understand what data is collected and how it is used."},
+{q:"Why can censorship create a difficult debate online?",a:["It always improves freedom of speech","It means everyone agrees","It can involve balancing freedom of expression with protection from harmful content","It prevents people from using the internet"],c:2,e:"Societies must consider both freedom of expression and the need to protect people from harm."},
+{q:"A virtual platform connects people worldwide for an environmental campaign. What is the most responsible approach?",a:["Share every post without checking it","Publish personal details to gain attention","Use the platform to collaborate, protect personal information and check sources","Assume everything online is true"],c:2,e:"Digital citizenship combines participation and collaboration with privacy protection and critical thinking."}
+];
+const prizes=["100","200","300","500","1,000","2,000","4,000","8,000","16,000","32,000","64,000","125,000","250,000","500,000","1,000,000"];
+let index=0,locked=false,used={fifty:false,class:false,teacher:false},safe=[4,9];
+const $=id=>document.getElementById(id);
+function ladder(){ $("ladder").innerHTML=prizes.map((p,i)=>`<li id="step${i}" class="${safe.includes(i)?'safe':''}"><span>${i+1}</span><span>${p}</span></li>`).join("");}
+function render(){
+ locked=false;$("feedback").textContent="";$("next").style.display="none";
+ $("qno").textContent=`QUESTION ${index+1} OF 15`;
+ $("question").textContent=questions[index].q;
+ $("answers").innerHTML="";
+ questions[index].a.forEach((ans,i)=>{const b=document.createElement("button");b.className="answer";b.innerHTML=`<span class="letter">${"ABCD"[i]}:</span><span></span>`;b.lastChild.textContent=ans;b.onclick=()=>choose(i,b);$("answers").appendChild(b);});
+ document.querySelectorAll(".ladder li").forEach((el,i)=>el.classList.toggle("active",i===index));
+ $("progress").textContent=`QUESTION ${index+1} / 15 · ${prizes[index]} POINTS`;
+ ["fifty","class","teacher"].forEach(id=>$(id).disabled=used[id]);
+}
+function choose(choice,button){
+ if(locked)return;locked=true;
+ const buttons=[...$("answers").children];buttons.forEach(b=>b.disabled=true);
+ const correct=questions[index].c;
+ buttons[correct].classList.add("correct");
+ if(choice===correct){$("feedback").textContent="CORRECT! "+questions[index].e;$("next").textContent=index===14?"SEE YOUR RESULT":"CONTINUE";$("next").style.display="inline-block";}
+ else{button.classList.add("wrong");$("feedback").textContent="Not quite. "+questions[index].e;setTimeout(()=>finish(false),1900);}
+}
+function finish(won){
+ $("game").classList.add("hidden");$("end").classList.remove("hidden");
+ if(won){$("endtitle").textContent="YOU ARE A DIGITAL CITIZEN MILLIONAIRE!";$("endtext").textContent="Fantastic work! You answered all 15 questions correctly and reached 1,000,000 points. You have shown knowledge, responsibility and critical thinking.";}
+ else{let reached=index?prizes[index-1]:"0";let milestone=index>=10?"You reached the 32,000-point milestone.":index>=5?"You reached the 2,000-point milestone.":"Every challenge is a learning opportunity."; $("endtitle").textContent="GAME OVER";$("endtext").textContent=`You completed ${index+1} question(s). ${milestone} Review the explanations and try again!`;}
+}
+$("start").onclick=()=>{$("intro").classList.add("hidden");$("game").classList.remove("hidden");index=0;used={fifty:false,class:false,teacher:false};ladder();render();};
+$("next").onclick=()=>{if(index===14){finish(true);return;}index++;render();};
+$("restart").onclick=()=>{$("end").classList.add("hidden");$("intro").classList.remove("hidden");};
+function modal(title,text){$("modal-title").textContent=title;$("modal-text").textContent=text;$("modal").classList.remove("hidden");}
+$("closemodal").onclick=()=>$("modal").classList.add("hidden");
+$("fifty").onclick=()=>{if(used.fifty||locked)return;used.fifty=true;const correct=questions[index].c;let wrong=[0,1,2,3].filter(x=>x!==correct);wrong.sort(()=>Math.random()-.5);wrong.slice(0,2).forEach(i=>$("answers").children[i].disabled=true);$("fifty").disabled=true;};
+$("class").onclick=()=>{if(used.class||locked)return;used.class=true;const c=questions[index].c;let pct=[8,8,8,8];pct[c]=70;let remain=30;for(let i=0;i<4;i++)if(i!==c){pct[i]=10;}modal("ASK THE CLASS",`The class vote is: A ${pct[0]}% · B ${pct[1]}% · C ${pct[2]}% · D ${pct[3]}%. Remember: this is only a simulated classroom poll!`);$("class").disabled=true;};
+$("teacher").onclick=()=>{if(used.teacher||locked)return;used.teacher=true;let hints=["Think about what represents a person online.","Focus on the meaning of the expression, not its literal words.","A petition asks people to support a request.","Imagine sharing news with a larger audience.","Look for repeated harmful behaviour online.","Think of an environment where similar views are repeated.","The key idea is unauthorised access to information.","A shared tag helps people find related posts.","It does not necessarily mean someone intended to deceive.","Look at the first sentence of the passage.","Reliable sources help prevent false claims spreading.","Think about who has the power to make local decisions.","Consider privacy and transparency about data.","Think about the tension between two important rights.","Choose the answer that combines opportunity and responsibility."];modal("ASK THE TEACHER",hints[index]);$("teacher").disabled=true;};
+ladder();
+</script>
+</body></html>
